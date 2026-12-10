@@ -1,4 +1,4 @@
-# my-claude-plugins
+# 하기싫다
 
 Claude Code 용 개인 플러그인 마켓플레이스입니다.
 
