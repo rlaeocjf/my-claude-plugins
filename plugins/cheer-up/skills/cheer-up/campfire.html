@@ -1,52 +1,48 @@
-<h2 class="sr-only">별이 뜬 밤 숲속 모닥불 곁에서 두 동료가 쉬고, 파란 대화창에 응원 메시지가 한 글자씩 나오는 JRPG 풍 픽셀아트 애니메이션</h2>
-<canvas id="cv" width="680" height="288" style="width:100%;image-rendering:pixelated;border-radius:12px;display:block"></canvas>
+<h2 class="sr-only">작은 흑백 픽셀아트. 모닥불 앞에서 SD 캐릭터 두 명이 쉬고 있고 옆에 짧은 응원 문구가 나온다</h2>
+<div style="display:flex;align-items:center;gap:12px;padding:4px 0">
+<canvas id="cv" width="200" height="100" style="width:200px;height:100px;image-rendering:pixelated;border-radius:8px;filter:grayscale(1) contrast(1.15);flex-shrink:0"></canvas>
+<p id="msg" style="margin:0;font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);min-height:1.5em"></p>
+</div>
 <script>
-const msgs=["개발자는 오늘의 퀘스트를 모두 완료했다!","경험치를 120 얻었다. 피로가 조금 쌓였다.","모닥불 곁에서 푹 쉬자. HP 와 MP 가 회복된다."];
-const c=document.getElementById('cv'),g=c.getContext('2d'),P=8;
+const msgs=["개발자는 오늘의 던전을 돌파했다.","모닥불 곁에서 잠깐 쉬는 중.","HP 가 천천히 회복된다."];
+const c=document.getElementById('cv'),g=c.getContext('2d'),P=4,S=2,el=document.getElementById('msg');
 function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x*P,y*P,w*P,h*P);}
-function spr(rows,x,y,pal){rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(pal[ch])r(x+i,y+j,1,1,pal[ch]);}));}
-const stars=[];for(let i=0;i<34;i++)stars.push({x:Math.floor(Math.random()*85),y:Math.floor(Math.random()*12),p:Math.random()*6});
-const hero=["..hh..",".hhhh.",".hffh.","..ff..",".rrrr.","rbbbbr",".b..b."];
-const mage=["...p..","..pp..",".pppp.","pppppp",".wffw.","..ff..",".pppp.",".p..p."];
-const pal={h:'#6B3A1E',f:'#F5C4B3',r:'#E24B4A',b:'#378ADD',p:'#7F77DD',w:'#D3D1C7'};
-let mi=0,ch=0,wait=0,f=0,sparks=[],hp=30;
-function pine(x,base){r(x,base-1,1,2,'#3E2A1E');for(let k=0;k<4;k++)r(x-k,base-2-(3-k)*2,1+k*2,2,k%2?'#14301F':'#1B3D28');}
+function spr(rows,ox,oy,pal){rows.forEach((row,j)=>[...row].forEach((ch,i)=>{const col=pal[ch];if(col){g.fillStyle=col;g.fillRect(ox+i*S,oy+j*S,S,S);}}));}
+const hero=["......kkkkkkk.......","....kkLLHHHHHkk.....","...kLLHHHHHHHHHk....","..kLHHHHHHHHHHHDk...","..kHHHHHHHHHHHDDk...",".kHHHDHHHHHHDHHDDk..",".kHHDSSSSSSSSDHHDk..",".kHDSSSSSSSSSSDHDk..",".kHSSEwSSSSEwSSSHk..",".kHSSeeSSSSeeSSSHk..",".kDSpSSSSssSSSpSDk..","..kDSSSSSSSSSSSDk...","...kkRRRRRRRRRkk....","..kRRrRRRRRRRrRRk...",".kcBBkrrrrrrrkBBBk..","kcBBBBkyBBByBkBBBbk.","kcBBBBBByBBByBBBBbk.","kBBBBBBBBBBBBBBBBbbk","kbSSBBBBBBBBBBBBSSbk",".kkkBBBBBBBBBBBBkkk.","...kbBBBBkkBBBBbk...","...knnnnk..knnnnk...","...kkkkkk..kkkkkk..."];
+const mage=["..........kk........",".........kQPk.......","........kQPPqk......",".......kQPPPqk......","......kQPPPPPqk.....",".....kQPPPPPPPqk....","..kkkyyyyyyyyyyykkk.",".kqqPPPPPPPPPPPPPqqk","..kkZAAAAAAAAAAakk..","..kAASSSSSSSSSSaAk..","..kASSEwSSSSEwSSAk..","..kASSeeSSSSeeSSAk..","..kaApSSSssSSSpAak..","..kaAASSSSSSSSAAak..","...kaAkqqqqqqkAak...","..kAakqPPyyPPqkaAk..","..kakqPPPyyPPPqkak..","..kSkqPPPPPPPPqkSk..","...kqPPPPPPPPPPqk...","..kqPPPPPPPPPPPPqk..","..kqqqqqqqqqqqqqqk..","....knnk....knnk....","....kkkk....kkkk...."];
+const base={k:'#24151A',D:'#4A2410',H:'#7A4320',L:'#B0703A',S:'#F7CFAE',s:'#E3A585',e:'#24151A',E:'#24151A',w:'#FFFFFF',p:'#F09595',B:'#2E5AA8',b:'#1E3A70',c:'#6E9BEA',R:'#D83A3A',r:'#9A2424',n:'#5A3A22',y:'#F0C040',P:'#6A4CB8',q:'#44307E',Q:'#A58BEF',A:'#F08FB0',a:'#C8608A',Z:'#FFD0E0'};
+const stars=[];for(let i=0;i<14;i++)stars.push({x:Math.floor(Math.random()*50),y:Math.floor(Math.random()*8),p:Math.random()*6});
+let f=0,sparks=[],mi=0,ch=0,wait=0;
+function pine(x,b){r(x,b-1,1,2,'#3E2A1E');for(let k=0;k<3;k++)r(x-k,b-2-(2-k)*2,1+k*2,2,k%2?'#14301F':'#1B3D28');}
 function draw(){
-r(0,0,85,26,'#141833');
-for(let y=8;y<14;y++)r(0,y,85,1,y<11?'#181D3D':'#1D2347');
+r(0,0,50,13,'#141833');
 stars.forEach(s=>{const a=0.35+0.65*Math.abs(Math.sin(f*0.08+s.p));g.fillStyle='rgba(255,244,214,'+a.toFixed(2)+')';g.fillRect(s.x*P,s.y*P,P,P);});
-r(71,2,4,4,'#FAEEDA');r(73,2,2,1,'#141833');r(74,3,1,2,'#141833');
-for(let x=0;x<85;x++){const h=Math.round(3+2*Math.sin(x*0.15)+Math.sin(x*0.37));r(x,16-h,1,h,'#23284A');}
-r(0,17,85,9,'#2A4426');
-for(let x=1;x<85;x+=4)r(x,18+(x*7)%7,1,1,'#355A2F');
-pine(5,18);pine(13,17);pine(72,18);pine(80,17);
-const a=0.16+0.05*Math.sin(f*0.5)+0.03*Math.sin(f*1.9);
+r(42,2,3,3,'#FAEEDA');r(43,2,2,1,'#141833');
+for(let x=0;x<50;x++){const h=Math.round(2+1.5*Math.sin(x*0.25)+Math.sin(x*0.6)*0.6);r(x,12-h,1,h,'#23284A');}
+r(0,12,50,13,'#2A4426');
+for(let x=1;x<50;x+=4)r(x,14+(x*5)%9,1,1,'#355A2F');
+pine(3,14);pine(47,14);
+const a=0.18+0.05*Math.sin(f*0.5)+0.03*Math.sin(f*1.9);
 g.fillStyle='rgba(250,170,80,'+a.toFixed(3)+')';
-for(let x=26;x<60;x++)for(let y=12;y<26;y++){if(Math.hypot(x-42,(y-22)*1.4)<13)g.fillRect(x*P,y*P,P,P);}
-r(38,24,9,1,'#6B4430');r(39,23,2,1,'#8B5A3C');r(44,23,2,1,'#8B5A3C');
+for(let x=10;x<41;x++)for(let y=8;y<25;y++){if(Math.hypot(x-25,(y-20)*1.3)<12)g.fillRect(x*P,y*P,P,P);}
+r(22,22,7,1,'#6B4430');r(23,21,2,1,'#8B5A3C');r(26,21,2,1,'#8B5A3C');
 const mask=["..x..",".xxx.",".xxx.","xxxxx",".xxx."];
 mask.forEach((row,j)=>[...row].forEach((m,i)=>{if(m!=='x')return;const q=Math.random();
 const col=j<2?(q<0.7?'#FAC775':'#FFF4E6'):j<4?(q<0.6?'#EF9F27':'#FAC775'):(q<0.6?'#D85A30':'#EF9F27');
-if(!(j===0&&Math.random()<0.3))r(40+i,18+j,1,1,col);}));
-if(Math.random()<0.5)r(40+Math.floor(Math.random()*5),17,1,1,'#FAC775');
-if(f%4===0)sparks.push({x:41+Math.random()*3,y:17,v:0.3+Math.random()*0.3});
-sparks=sparks.filter(s=>s.y>8);sparks.forEach(s=>{s.y-=s.v;s.x+=Math.sin(s.y*1.3)*0.25;
-g.fillStyle='rgba(250,199,117,'+Math.max(0,(s.y-8)/9).toFixed(2)+')';g.fillRect(Math.round(s.x)*P,Math.round(s.y)*P,P,P);});
+if(!(j===0&&Math.random()<0.3))r(23+i,16+j,1,1,col);}));
+if(f%5===0)sparks.push({x:24+Math.random()*3,y:15,v:0.25+Math.random()*0.25});
+sparks=sparks.filter(s=>s.y>6);sparks.forEach(s=>{s.y-=s.v;s.x+=Math.sin(s.y*1.3)*0.2;
+g.fillStyle='rgba(250,199,117,'+Math.max(0,(s.y-6)/9).toFixed(2)+')';g.fillRect(Math.round(s.x)*P,Math.round(s.y)*P,P,P);});
+const palH=Object.assign({},base,(f%55)<3?{E:base.S,w:base.S}:{});
+const palM=Object.assign({},base,((f+20)%60)<3?{E:base.S,w:base.S}:{});
 const b1=Math.floor(f/10)%2,b2=Math.floor((f+5)/10)%2;
-spr(hero,31,17+b1,pal);spr(mage,49,16+b2,pal);
-r(0,26,85,10,'#141833');
-r(1,26,83,10,'#FFFFFF');r(2,27,81,8,'#1A2A6C');r(2,27,81,1,'#8FA6E8');
-r(1,0,24,7,'#FFFFFF');r(2,1,22,5,'#1A2A6C');
-g.fillStyle='#FFFFFF';g.font='15px monospace';g.textBaseline='top';
-g.fillText('개발자  Lv.7',3*P+2,1.6*P);
-g.fillText('HP',3*P+2,3.6*P);
-hp=Math.min(100,hp+0.25);if(hp>=100&&f%200===0)hp=30;
-r(7,4,16,1,'#0C1A44');r(7,4,Math.round(16*hp/100),1,hp>60?'#97C459':'#EF9F27');
+spr(hero,44,44+b1*S,palH);
+const mx=118,my=44+b2*S;
+g.fillStyle='#24151A';g.fillRect(mx+40,my+10,4,38);g.fillStyle='#8B5A3C';g.fillRect(mx+41,my+11,2,36);
+g.fillStyle='#24151A';g.fillRect(mx+38,my+4,8,8);g.fillStyle='#5DCAA5';g.fillRect(mx+40,my+6,4,4);
+spr(mage,mx,my,palM);
 const m=msgs[mi];
-if(ch<m.length){if(f%2===0)ch++;}else if(++wait>40){wait=0;ch=0;mi=(mi+1)%msgs.length;}
-g.fillStyle='#FFFFFF';g.font='16px monospace';
-g.fillText(m.slice(0,ch),4*P,29*P);
-if(ch>=m.length&&Math.floor(f/5)%2===0){r(79,33,3,1,'#FFFFFF');r(80,34,1,1,'#FFFFFF');}
+if(ch<m.length){if(f%2===0){ch++;el.textContent=m.slice(0,ch);}}else if(++wait>50){wait=0;ch=0;mi=(mi+1)%msgs.length;}
 f++;}
 draw();setInterval(draw,110);
 </script>
